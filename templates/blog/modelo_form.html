@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h2>Agregar Modelo</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Guardar</button>
+  </form>
+  <hr>
+  <h3>Modelos existentes</h3>
+  {% for m in modelos %}
+    <div class="card">{{ m }}</div>
+  {% empty %}
+    <p>No hay modelos.</p>
+  {% endfor %}
+{% endblock %}

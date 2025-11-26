@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h2>Listado de Autos</h2>
+  <form method="get">
+    <input type="text" name="q" placeholder="Buscar por marca, modelo, año o descripción" value="{{ query }}">
+    <button type="submit">Buscar</button>
+    {% if query %}
+      <a href="/autos/">Limpiar</a>
+    {% endif %}
+  </form>
+  <hr>
+  {% for auto in autos %}
+    <div class="card">
+      <strong>{{ auto.modelo.marca.nombre }} - {{ auto.modelo.nombre }}</strong>
+      <div>Año: {{ auto.año }}</div>
+      <div>{{ auto.descripcion|linebreaks }}</div>
+    </div>
+  {% empty %}
+    <p>No hay autos que mostrar.</p>
+  {% endfor %}
+{% endblock %}

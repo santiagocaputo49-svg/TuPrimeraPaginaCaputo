@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Tu Primera Página - Caputo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    header { margin-bottom: 20px; }
+    nav a { margin-right: 10px; }
+    .card { border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; border-radius:6px;}
+    form.inline { display:inline-block; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bienvenido al Blog de Autos</h1>
+    <nav>
+      <a href="/autos/">Listado de Autos</a>
+      <a href="/autos/nuevo/">Agregar Auto</a>
+      <a href="/modelos/nuevo/">Agregar Modelo</a>
+      <a href="/marcas/nuevo/">Agregar Marca</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <hr>
+    <small>Proyecto de ejemplo - Autor: Santiago Caputo</small>
+  </footer>
+</body>
+</html>

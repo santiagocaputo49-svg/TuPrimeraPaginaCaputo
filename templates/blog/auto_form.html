@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h2>Agregar Auto</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Guardar</button>
+  </form>
+  <hr>
+  <h3>Autos existentes</h3>
+  {% for auto in autos %}
+    <div class="card">
+      {{ auto }}
+    </div>
+  {% empty %}
+    <p>No hay autos.</p>
+  {% endfor %}
+{% endblock %}
