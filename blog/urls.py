@@ -1,10 +1,19 @@
 from django.urls import path
-from . import views
+from .views import (
+    HomeView, AboutView, PrincipalListView, PrincipalDetailView,
+    PrincipalCreateView, PrincipalUpdateView, PrincipalDeleteView,
+    staff_only_view
+)
 
 urlpatterns = [
-    path('', views.index, name='index'),
-    path('marcas/nuevo/', views.marca_create, name='marca_create'),
-    path('modelos/nuevo/', views.modelo_create, name='modelo_create'),
-    path('autos/nuevo/', views.auto_create, name='auto_create'),
-    path('autos/', views.auto_list, name='auto_list'),
+    path('', HomeView.as_view(), name='home'),
+    path('about/', AboutView.as_view(), name='about'),
+
+    path('principal/', PrincipalListView.as_view(), name='principal_list'),
+    path('principal/<int:pk>/', PrincipalDetailView.as_view(), name='principal_detail'),
+    path('principal/nuevo/', PrincipalCreateView.as_view(), name='principal_create'),
+    path('principal/editar/<int:pk>/', PrincipalUpdateView.as_view(), name='principal_update'),
+    path('principal/borrar/<int:pk>/', PrincipalDeleteView.as_view(), name='principal_delete'),
+
+    path('staff/', staff_only_view, name='staff_only'),
 ]

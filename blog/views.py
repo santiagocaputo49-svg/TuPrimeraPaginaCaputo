@@ -1,53 +1,73 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from .models import Marca, Modelo, Auto
-from .forms import MarcaForm, ModeloForm, AutoForm
-from django.db.models import Q
+from django.shortcuts import render
+from django.urls import reverse_lazy
+from django.contrib.auth.decorators import login_required
+from django.contrib.admin.views.decorators import staff_member_required
+from django.views.generic import (
+    TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView
+)
+from django.contrib import messages
 
-def index(request):
-    return redirect('auto_list')
+from .models import Principal
+from .forms import PrincipalForm
+from .mixins import CreatorRequiredMixin
 
-def marca_create(request):
-    if request.method == 'POST':
-        form = MarcaForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect('marca_create')
-    else:
-        form = MarcaForm()
-    marcas = Marca.objects.all()
-    return render(request, 'blog/marca_form.html', {'form': form, 'marcas': marcas})
+class HomeView(TemplateView):
+    template_name = "blog/home.html"
 
-def modelo_create(request):
-    if request.method == 'POST':
-        form = ModeloForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect('modelo_create')
-    else:
-        form = ModeloForm()
-    modelos = Modelo.objects.select_related('marca').all()
-    return render(request, 'blog/modelo_form.html', {'form': form, 'modelos': modelos})
+class AboutView(TemplateView):
+    template_name = "blog/about.html"
 
-def auto_create(request):
-    if request.method == 'POST':
-        form = AutoForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect('auto_create')
-    else:
-        form = AutoForm()
-    autos = Auto.objects.select_related('modelo','modelo__marca').all()
-    return render(request, 'blog/auto_form.html', {'form': form, 'autos': autos})
+class PrincipalListView(ListView):
+    model = Principal
+    template_name = "blog/principal_list.html"
+    context_object_name = "objetos"
 
-def auto_list(request):
-    query = request.GET.get('q', '')
-    autos = Auto.objects.select_related('modelo','modelo__marca')
-    if query:
-        autos = autos.filter(
-            Q(modelo__nombre__icontains=query) |
-            Q(modelo__marca__nombre__icontains=query) |
-            Q(descripcion__icontains=query) |
-            Q(año__icontains=query)
-        )
-    autos = autos.order_by('-año')
-    return render(request, 'blog/auto_list.html', {'autos': autos, 'query': query})
+    def get_queryset(self):
+        qs = Principal.objects.all()
+        q = self.request.GET.get("q", "")
+        if q:
+            qs = qs.filter(modelo__icontains=q)
+            if not qs.exists():
+                messages.info(self.request, "No se encontraron coincidencias.")
+        if not qs.exists():
+            messages.info(self.request, "Todavía no hay objetos creados.")
+        return qs
+
+class PrincipalDetailView(DetailView):
+    model = Principal
+    template_name = "blog/principal_detail.html"
+
+class PrincipalCreateView(CreateView):
+    model = Principal
+    template_name = "blog/principal_form.html"
+    form_class = PrincipalForm
+
+    def form_valid(self, form):
+        form.instance.creado_por = self.request.user
+        messages.success(self.request, "Objeto creado correctamente.")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy("principal_list")
+
+class PrincipalUpdateView(CreatorRequiredMixin, UpdateView):
+    model = Principal
+    template_name = "blog/principal_form.html"
+    form_class = PrincipalForm
+
+    def get_success_url(self):
+        messages.success(self.request, "Objeto actualizado.")
+        return reverse_lazy("principal_list")
+
+class PrincipalDeleteView(CreatorRequiredMixin, DeleteView):
+    model = Principal
+    template_name = "blog/principal_confirm_delete.html"
+
+    def get_success_url(self):
+        messages.success(self.request, "Objeto eliminado.")
+        return reverse_lazy("principal_list")
+
+# --- VIEW FUNCIONAL CON DECORADOR ---
+@staff_member_required
+def staff_only_view(request):
+    return render(request, "blog/staff_only.html")

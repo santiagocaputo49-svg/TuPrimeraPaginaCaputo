@@ -1,6 +1,4 @@
 from django.contrib import admin
-from .models import Marca, Modelo, Auto
+from .models import Principal
 
-admin.site.register(Marca)
-admin.site.register(Modelo)
-admin.site.register(Auto)
+admin.site.register(Principal)

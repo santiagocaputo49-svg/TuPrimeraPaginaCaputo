@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<h1>Listado</h1>
+
+<form method="GET">
+    <input type="text" name="q" placeholder="Buscar..." value="{{ request.GET.q }}">
+    <button type="submit">Buscar</button>
+</form>
+
+<a href="{% url 'principal_create' %}">Crear nuevo</a>
+
+<ul>
+{% for obj in objetos %}
+    <li>
+        <a href="{% url 'principal_detail' obj.pk %}">
+            {{ obj.modelo }} - {{ obj.fabricante }}
+        </a>
+    </li>
+{% empty %}
+    <p>No hay objetos creados.</p>
+{% endfor %}
+</ul>
+
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ object.modelo }}</h1>
+
+<p><strong>Fabricante:</strong> {{ object.fabricante }}</p>
+<p><strong>Año:</strong> {{ object.año }}</p>
+
+{% if object.imagen %}
+    <img src="{{ object.imagen.url }}" width="300">
+{% endif %}
+
+<br><br>
+<a href="{% url 'principal_update' object.pk %}">Editar</a>
+<a href="{% url 'principal_delete' object.pk %}">Borrar</a>
+
+{% endblock %}

@@ -1,17 +1,7 @@
 from django import forms
-from .models import Marca, Modelo, Auto
+from .models import Principal
 
-class MarcaForm(forms.ModelForm):
+class PrincipalForm(forms.ModelForm):
     class Meta:
-        model = Marca
-        fields = ['nombre']
-
-class ModeloForm(forms.ModelForm):
-    class Meta:
-        model = Modelo
-        fields = ['marca', 'nombre']
-
-class AutoForm(forms.ModelForm):
-    class Meta:
-        model = Auto
-        fields = ['modelo', 'año', 'descripcion']
+        model = Principal
+        fields = ["fabricante", "modelo", "año", "imagen"]
